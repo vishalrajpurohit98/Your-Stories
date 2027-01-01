@@ -1,13 +1,14 @@
 # Your stories
 
-A single-page collection of 72 short wisdom stories, retold in easy English with short sentences, for understanding hard feelings and big questions and for explaining them to others.
+A single-page collection of 108 short wisdom stories, retold in easy English with short sentences, for understanding hard feelings and big questions and for explaining them to others.
 
 ## What is inside
 
-- **Hard feelings (15 topics, 45 stories):** anger, fear, grief, greed, envy, pride, restless mind, despair, revenge, guilt, loneliness, laziness, attachment, self-doubt and worry about the future. Three stories each.
-- **Big questions (9 topics, 27 views):** Who am I? What is life? What is my purpose? Why do we suffer? What is death? What is happiness? What is truth? What is dharma? What is karma? Each is answered from three points of view.
+- **Feelings (15 topics, 60 stories):** anger, fear, grief, greed, envy, pride, restless mind, despair, revenge, guilt, loneliness, laziness, attachment, self-doubt and worry about the future. Four stories each.
+- **Questions (9 topics, 36 views):** Who am I? What is life? What is my purpose? Why do we suffer? What is death? What is happiness? What is truth? What is dharma? What is karma? Each is answered from four points of view.
+- **Osho (4 topics, 12 stories):** meditation, love, freedom and awareness.
 
-Sources include the Mahabharata, Ramayana, Bhagavad Gita, Upanishads, Bhagavata Purana and Panchatantra, along with Buddhist, Sikh, Taoist and Greek stories.
+Sources include the Mahabharata, Ramayana, Bhagavad Gita, Upanishads, Bhagavata Purana and Panchatantra, along with Buddhist, Sikh, Taoist, Greek, Zen, Sufi and Hasidic stories. Every feeling and every question also has an "Osho view".
 
 Every story comes with:
 
@@ -38,5 +39,6 @@ To host it with GitHub Pages: in this repository go to Settings, then Pages, cho
 
 - The "Listen" button (read aloud) works only when the page is opened inside Claude. On GitHub Pages or as a local file the button stays hidden, and everything else works.
 - The stories are short retellings written from memory. Details differ between editions and regional traditions, and the lines to remember give the meaning in plain English, not word-for-word translations. Check verse numbers against the texts before quoting them formally.
-- In Big questions, the traditions do not agree with each other, and the page does not choose a winner.
+- The views do not agree with each other, and the page does not choose a winner.
+- The Osho entries explain his ideas in plain words. They are not quotations from his talks or books.
 - Stories can steady the mind. If a feeling stays very strong for a long time, please also talk to someone you trust or to a counsellor.
