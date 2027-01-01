@@ -26,7 +26,8 @@ Every story comes with:
 - "Today's story": one story picked for each day
 - Full story or children's version for every story
 - Share as image: save a picture card of any story to send on WhatsApp or elsewhere
-- Light and dark themes, larger text
+- Three themes: light, dark, and black and white
+- Eight reading fonts and three text sizes
 - Works on phones
 
 ## How to use it

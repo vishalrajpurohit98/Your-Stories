@@ -14,9 +14,10 @@
 --body:"Mukta","Noto Sans Devanagari",system-ui,sans-serif;--skt:"Tiro Devanagari Sanskrit","Noto Serif Devanagari",serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#181512;--surface:#221e1a;--fg:#f1ede7;--muted-fg:#b8b0a5;--border:#3d362e;--primary:#f0b47c;--on-primary:#1f1710;--accent:#e6a545;--muted:#2b2620}}
 :root[data-theme="dark"]{color-scheme:dark;--bg:#181512;--surface:#221e1a;--fg:#f1ede7;--muted-fg:#b8b0a5;--border:#3d362e;--primary:#f0b47c;--on-primary:#1f1710;--accent:#e6a545;--muted:#2b2620}
+:root.bw{color-scheme:light;--bg:#fff;--surface:#fff;--fg:#000;--muted-fg:#3a3a3a;--border:#767676;--primary:#000;--on-primary:#fff;--accent:#000;--muted:#efefef}
+:root.bw :focus-visible{outline-style:double;outline-width:4px}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-html.big{font-size:118%}
 @media (max-width:1023px){html{scroll-padding-top:76px}}
 body{margin:0;background:var(--bg);color:var(--fg);font:400 1.0625rem/1.65 var(--body);overflow-wrap:break-word}
 h1,h2,h3{font-family:var(--body);font-weight:700;line-height:1.2;margin:0;text-wrap:balance}
@@ -72,6 +73,10 @@ button:active{transform:scale(.98)}
 .sugg{display:flex;flex-wrap:wrap;gap:8px}
 .sugg button{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:500}
 .sugg button:hover{border-color:var(--fg)}
+.sugg button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.r[aria-pressed="true"]{border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg)}
+.r .samp{font-size:1rem;color:var(--fg);line-height:1.4}
+.results h3{font-size:.9375rem;color:var(--muted-fg)}
 </style>
 <a class="skip" href="#panel" id="skip">Skip to the story</a>
 <header class="top wrap">
@@ -88,16 +93,16 @@ button:active{transform:scale(.98)}
   </div>
   <div class="tools">
     <button type="button" class="tool" id="savedbtn" aria-expanded="false" aria-controls="results">Saved (0)</button>
-    <button type="button" class="tool" id="sizebtn" aria-pressed="false" aria-label="Larger text">Aa<span class="lbl"> Text size</span></button>
-    <button type="button" class="tool" id="themebtn">Dark</button>
+    <button type="button" class="tool" id="sizebtn" aria-expanded="false" aria-controls="results" aria-label="Text size and font">Aa<span class="lbl"> Text and font</span></button>
+    <button type="button" class="tool" id="themebtn"><span class="lbl">Theme: </span><span id="themename">Light</span></button>
   </div>
 </header>
 <section class="results wrap" id="results" aria-live="polite" hidden></section>
 
 <style>
-.shell{display:grid;grid-template-columns:256px minmax(0,1fr);grid-template-areas:"modes main" "nav main";grid-template-rows:auto 1fr;gap:12px 32px;align-items:start;padding-bottom:40px}
+.shell{display:grid;grid-template-columns:16.5rem minmax(0,1fr);grid-template-areas:"modes main" "nav main";grid-template-rows:auto 1fr;gap:12px 32px;align-items:start;padding-bottom:40px}
 .modes{grid-area:modes;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--muted);border:1px solid var(--border);border-radius:10px;padding:3px;gap:3px}
-.mode{background:transparent;border:0;border-radius:7px;padding:6px 8px;min-height:44px;display:grid;align-content:center;justify-items:center;text-align:center}
+.mode{background:transparent;border:0;border-radius:7px;padding:6px 4px;min-width:0;min-height:44px;display:grid;align-content:center;justify-items:center;text-align:center}
 .mode b{font-weight:500;line-height:1.25;font-size:.9375rem}
 .mode small{color:var(--muted-fg);font-size:.75rem;line-height:1.25}
 .mode[aria-pressed="true"]{background:var(--surface);box-shadow:0 0 0 1px var(--border)}
@@ -371,14 +376,60 @@ function showList(title, items, empty) {
 }
 var SUGGEST = ['exam', 'jealous', 'forgive', 'alone', 'failure', 'Hanuman', 'Krishna', 'Buddha'];
 function showSuggest() {
-  listMode = 'suggest'; $('savedbtn').setAttribute('aria-expanded', 'false');
+  listMode = 'suggest'; $('savedbtn').setAttribute('aria-expanded', 'false'); $('sizebtn').setAttribute('aria-expanded', 'false');
   var r = $('results'); r.hidden = false; r.textContent = '';
   r.appendChild(el('div', {class: 'rhead'}, [el('h2', {text: 'Try a search'}), el('button', {type: 'button', class: 'tool', id: 'closelist', text: 'Close list'})]));
   r.appendChild(el('div', {class: 'sugg'}, SUGGEST.map(function (w) { return el('button', {type: 'button', 'data-q': w, text: w}); })));
 }
-function hideList() { $('results').hidden = true; listMode = ''; $('savedbtn').setAttribute('aria-expanded', 'false'); }
+function hideList() { $('results').hidden = true; listMode = ''; $('savedbtn').setAttribute('aria-expanded', 'false'); $('sizebtn').setAttribute('aria-expanded', 'false'); }
+var FONTS = [
+  {id: 'mukta', name: 'Mukta', kind: 'sans', q: '', note: 'The starting font. Clear and friendly.'},
+  {id: 'atkinson', name: 'Atkinson Hyperlegible', kind: 'sans', q: 'Atkinson+Hyperlegible:wght@400;700', note: 'Made for easy reading with weak eyesight.'},
+  {id: 'lexend', name: 'Lexend', kind: 'sans', q: 'Lexend:wght@400;500;700', note: 'Wide letters, made to lower reading effort.'},
+  {id: 'sourcesans', name: 'Source Sans 3', kind: 'sans', q: 'Source+Sans+3:wght@400;500;700', note: 'Clean and neutral.'},
+  {id: 'notosans', name: 'Noto Sans', kind: 'sans', q: 'Noto+Sans:wght@400;500;700', note: 'Plain and even.'},
+  {id: 'literata', name: 'Literata', kind: 'serif', q: 'Literata:wght@400;500;700', note: 'A book font made for long reading.'},
+  {id: 'merriweather', name: 'Merriweather', kind: 'serif', q: 'Merriweather:wght@400;700', note: 'A sturdy book font for screens.'},
+  {id: 'sourceserif', name: 'Source Serif 4', kind: 'serif', q: 'Source+Serif+4:wght@400;500;700', note: 'A classic book font.'}
+];
+var SIZES = [['Normal', ''], ['Large', '118%'], ['Extra large', '135%']], curFont = 'mukta', curSize = 0, fontsLoaded = {};
+function fontStack(f) { return '"' + f.name + '", "Noto Sans Devanagari", ' + (f.kind === 'serif' ? 'Georgia, serif' : 'system-ui, sans-serif'); }
+function loadFonts(list) {
+  var need = list.filter(function (f) { return f.q && !fontsLoaded[f.id]; });
+  if (!need.length) return;
+  need.forEach(function (f) { fontsLoaded[f.id] = 1; });
+  document.head.appendChild(el('link', {rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?' + need.map(function (f) { return 'family=' + f.q; }).join('&') + '&display=swap'}));
+}
+function getFont(id) { return FONTS.filter(function (f) { return f.id === id; })[0] || FONTS[0]; }
+function setFont(id, save) {
+  var f = getFont(id); curFont = f.id; loadFonts([f]);
+  document.documentElement.style.setProperty('--body', fontStack(f));
+  if (save) { try { localStorage.setItem('stories-font', f.id); } catch (err) {} say('Font: ' + f.name); }
+}
+function setSize(n, save) {
+  curSize = SIZES[n] ? n : 0;
+  document.documentElement.style.fontSize = SIZES[curSize][1];
+  if (save) { try { localStorage.setItem('stories-size', String(curSize)); } catch (err) {} say('Text size: ' + SIZES[curSize][0]); }
+}
+function showRead() {
+  listMode = 'read'; $('savedbtn').setAttribute('aria-expanded', 'false'); $('sizebtn').setAttribute('aria-expanded', 'true');
+  loadFonts(FONTS);
+  var r = $('results'); r.hidden = false; r.textContent = '';
+  r.appendChild(el('div', {class: 'rhead'}, [el('h2', {text: 'Text and font'}), el('button', {type: 'button', class: 'tool', id: 'closelist', text: 'Close'})]));
+  r.appendChild(el('h3', {text: 'Text size'}));
+  r.appendChild(el('div', {class: 'sugg', role: 'group', 'aria-label': 'Text size'}, SIZES.map(function (s, i) {
+    return el('button', {type: 'button', 'data-size': i, 'aria-pressed': i === curSize ? 'true' : 'false', text: s[0]});
+  })));
+  r.appendChild(el('h3', {text: 'Font'}));
+  r.appendChild(el('div', {class: 'rlist', role: 'group', 'aria-label': 'Font'}, FONTS.map(function (f) {
+    var b = el('button', {type: 'button', class: 'r', 'data-font': f.id, 'aria-pressed': f.id === curFont ? 'true' : 'false'},
+      [el('b', {text: f.name}), el('span', {class: 'samp', text: 'Anger burns the one who carries it.'}), el('small', {text: f.note})]);
+    b.style.fontFamily = fontStack(f);
+    return b;
+  })));
+}
 function showSaved() {
-  listMode = 'saved'; $('savedbtn').setAttribute('aria-expanded', 'true');
+  listMode = 'saved'; $('savedbtn').setAttribute('aria-expanded', 'true'); $('sizebtn').setAttribute('aria-expanded', 'false');
   var items = [];
   favs.forEach(function (k) { var t = parseHash(k); if (t) items.push([t.e, t.s]); });
   showList('Saved stories', items, 'Nothing saved yet. Open a story and press "Save story".');
@@ -386,7 +437,7 @@ function showSaved() {
 function search(q) {
   var words = q.toLowerCase().split(/[^a-z0-9']+/).filter(function (w) { return w.length > 1; });
   if (!words.length) { if (listMode === 'search') showSuggest(); return; }
-  listMode = 'search'; $('savedbtn').setAttribute('aria-expanded', 'false');
+  listMode = 'search'; $('savedbtn').setAttribute('aria-expanded', 'false'); $('sizebtn').setAttribute('aria-expanded', 'false');
   var hits = [];
   INDEX.forEach(function (x) {
     var sc = 0;
@@ -411,17 +462,18 @@ function wrapText(x, text, maxW) {
 function drawCard() {
   var d = DATA[state.e], s = d.stories[state.s], k = key(state.e, state.s);
   var kid = kidMode && KIDS[k], body = kid ? KIDS[k] : s.tell;
-  var W = 1080, H = 1350, P = 84, MW = W - 2 * P, F = 'Mukta, "Noto Sans Devanagari", system-ui, sans-serif';
+  var W = 1080, H = 1350, P = 84, MW = W - 2 * P, F = fontStack(getFont(curFont));
+  var bw = curTheme === 'bw', K = bw ? {bg: '#ffffff', brand: '#000000', ink: '#000000', soft: '#3a3a3a', tint: '#efefef'} : {bg: '#f6f5f1', brand: '#92400e', ink: '#1c1917', soft: '#57534e', tint: '#f4efe6'};
   var c = document.createElement('canvas'); c.width = W; c.height = H;
   var x = c.getContext('2d');
-  x.fillStyle = '#f6f5f1'; x.fillRect(0, 0, W, H);
-  x.fillStyle = '#92400e'; x.fillRect(0, 0, W, 14);
+  x.fillStyle = K.bg; x.fillRect(0, 0, W, H);
+  x.fillStyle = K.brand; x.fillRect(0, 0, W, 14);
   x.textBaseline = 'alphabetic';
-  x.fillStyle = '#92400e'; x.font = '80px "Tiro Devanagari Sanskrit", "Noto Serif Devanagari", serif';
+  x.fillStyle = K.brand; x.font = '80px "Tiro Devanagari Sanskrit", "Noto Serif Devanagari", serif';
   x.fillText(d.skt, P, P + 84);
-  x.fillStyle = '#57534e'; x.font = '400 30px ' + F;
+  x.fillStyle = K.soft; x.font = '400 30px ' + F;
   x.fillText(d.name + (s.view ? ' · ' + s.view : ''), P, P + 140);
-  x.fillStyle = '#1c1917'; x.font = '700 54px ' + F;
+  x.fillStyle = K.ink; x.font = '700 54px ' + F;
   var y = P + 216;
   wrapText(x, s.t, MW).forEach(function (l) { x.fillText(l, P, y); y += 64; });
   var bodyTop = y + 8, footY = H - P + 10;
@@ -434,17 +486,17 @@ function drawCard() {
     if (lines.length * lh <= avail) break;
     if (fs > 27) fs -= 1; else if (showVerse) { showVerse = false; fs = 38; } else break;
   }
-  x.fillStyle = '#1c1917'; y = bodyTop + fs;
+  x.fillStyle = K.ink; y = bodyTop + fs;
   lines.forEach(function (l) { x.fillText(l, P, y); y += lh; });
   if (showVerse) {
-    x.fillStyle = '#f4efe6'; x.fillRect(P, vTop - 8, MW, vH + 16);
-    x.fillStyle = '#92400e'; x.fillRect(P, vTop - 8, 6, vH + 16);
-    x.fillStyle = '#1c1917'; x.font = '500 32px ' + F; y = vTop + 38;
+    x.fillStyle = K.tint; x.fillRect(P, vTop - 8, MW, vH + 16);
+    x.fillStyle = K.brand; x.fillRect(P, vTop - 8, 6, vH + 16);
+    x.fillStyle = K.ink; x.font = '500 32px ' + F; y = vTop + 38;
     vLines.forEach(function (l) { x.fillText(l, P + 28, y); y += 46; });
-    x.fillStyle = '#57534e'; x.font = '400 25px ' + F; x.fillText(s.cite, P + 28, y + 2);
+    x.fillStyle = K.soft; x.font = '400 25px ' + F; x.fillText(s.cite, P + 28, y + 2);
   }
-  x.fillStyle = '#92400e'; x.font = '700 30px ' + F; x.fillText('Your stories', P, footY);
-  x.fillStyle = '#57534e'; x.font = '400 25px ' + F;
+  x.fillStyle = K.brand; x.font = '700 30px ' + F; x.fillText('Your stories', P, footY);
+  x.fillStyle = K.soft; x.font = '400 25px ' + F;
   var src = s.src.length > 44 ? s.src.slice(0, 43) + '…' : s.src;
   x.fillText(src, W - P - x.measureText(src).width, footY);
   cardCanvas = c; cardName = k + (kid ? '-children' : '') + '.png';
@@ -456,7 +508,7 @@ function drawCard() {
 function openCard() {
   lastFocus = document.activeElement;
   var ready = function () { drawCard(); $('ov').hidden = false; $('saveimg').focus(); };
-  var fonts = document.fonts && document.fonts.load ? Promise.all(['400 40px Mukta', '500 32px Mukta', '700 54px Mukta', '80px "Tiro Devanagari Sanskrit"'].map(function (f) {
+  var fonts = document.fonts && document.fonts.load ? Promise.all(['400 40px "' + getFont(curFont).name + '"', '500 32px "' + getFont(curFont).name + '"', '700 54px "' + getFont(curFont).name + '"', '80px "Tiro Devanagari Sanskrit"'].map(function (f) {
     return document.fonts.load(f, f.indexOf('Tiro') >= 0 ? DATA[state.e].skt : 'Ag').catch(function () {});
   })) : Promise.resolve();
   var done = false, run = function () { if (!done) { done = true; ready(); } };
@@ -577,14 +629,11 @@ document.addEventListener('click', function (ev) {
     return go(pick.e, pick.s, true, true);
   }
   if (t.id === 'savedbtn') { if (listMode === 'saved') hideList(); else showSaved(); }
-  if (t.id === 'closelist') { var was = listMode; hideList(); if (was === 'search') { $('q').value = ''; } if (was === 'saved') $('savedbtn').focus(); else $('panel').focus({preventScroll: true}); }
-  if (t.id === 'themebtn') setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true);
-  if (t.id === 'sizebtn') {
-    var on = !document.documentElement.classList.contains('big');
-    document.documentElement.classList.toggle('big', on);
-    t.setAttribute('aria-pressed', on ? 'true' : 'false');
-    try { localStorage.setItem('stories-big', on ? '1' : '0'); } catch (err) {}
-  }
+  if (t.id === 'closelist') { var was = listMode; hideList(); if (was === 'search') { $('q').value = ''; } if (was === 'saved') $('savedbtn').focus(); else if (was === 'read') $('sizebtn').focus(); else $('panel').focus({preventScroll: true}); }
+  if (t.id === 'themebtn') setTheme(THEMES[(THEMES.indexOf(curTheme) + 1) % THEMES.length], true);
+  if (t.id === 'sizebtn') { if (listMode === 'read') hideList(); else showRead(); }
+  if (t.dataset.size !== undefined) { setSize(+t.dataset.size, true); showRead(); var sb = document.querySelector('[data-size="' + curSize + '"]'); if (sb) sb.focus(); return; }
+  if (t.dataset.font) { setFont(t.dataset.font, true); showRead(); var fb2 = document.querySelector('[data-font="' + curFont + '"]'); if (fb2) fb2.focus(); return; }
 });
 $('q').addEventListener('input', function () { search(this.value); });
 document.addEventListener('keydown', function (ev) {
@@ -619,10 +668,15 @@ document.addEventListener('keydown', function (ev) {
 });
 addEventListener('hashchange', fromHash);
 
+var THEMES = ['light', 'dark', 'bw'], THEME_NAMES = {light: 'Light', dark: 'Dark', bw: 'B&W'}, THEME_FULL = {light: 'Light', dark: 'Dark', bw: 'Black and white'}, curTheme = 'light';
 function setTheme(m, save) {
-  document.documentElement.setAttribute('data-theme', m);
-  $('themebtn').textContent = m === 'dark' ? 'Light' : 'Dark';
-  $('themebtn').setAttribute('aria-label', m === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+  if (THEMES.indexOf(m) < 0) m = 'light';
+  curTheme = m;
+  document.documentElement.setAttribute('data-theme', m === 'dark' ? 'dark' : 'light');
+  document.documentElement.classList.toggle('bw', m === 'bw');
+  $('themename').textContent = THEME_NAMES[m];
+  $('themebtn').setAttribute('aria-label', 'Theme: ' + THEME_FULL[m] + '. Press to change theme.');
+  if (save) say('Theme: ' + THEME_FULL[m]);
   if (save) { try { localStorage.setItem('stories-theme', m); } catch (err) {} }
 }
 function start(saved) {
@@ -635,7 +689,9 @@ function start(saved) {
   if (saved && DATA[saved.e] && DATA[saved.e].stories[saved.s]) { t = {e: saved.e, s: saved.s}; if (typeof saved.kid === 'boolean') kidMode = saved.kid; }
   t = t || parseHash(location.hash.slice(1)) || (last && parseHash(last));
   if (t) { state.e = t.e; state.s = t.s; }
-  try { if (localStorage.getItem('stories-big') === '1') { document.documentElement.classList.add('big'); $('sizebtn').setAttribute('aria-pressed', 'true'); } } catch (err) {}
+  var sz = 0, ft = 'mukta';
+  try { var ss = localStorage.getItem('stories-size'); sz = ss !== null ? +ss : (localStorage.getItem('stories-big') === '1' ? 1 : 0); ft = localStorage.getItem('stories-font') || 'mukta'; } catch (err) {}
+  setSize(sz, false); if (ft !== 'mukta') setFont(ft, false);
   var th = 'light';
   try { th = localStorage.getItem('stories-theme') || 'light'; } catch (err) {}
   setTheme(th, false);
