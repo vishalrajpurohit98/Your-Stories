@@ -1,0 +1,40 @@
+# Your stories
+
+A single-page collection of 72 short wisdom stories, retold in simple English, for understanding hard feelings and big questions and for explaining them to others.
+
+## What is inside
+
+- **Hard feelings (15 topics, 45 stories):** anger, fear, grief, greed, envy, pride, restless mind, despair, revenge, guilt, loneliness, laziness, attachment, self-doubt and worry about the future. Three stories each.
+- **Big questions (9 topics, 27 views):** Who am I? What is life? What is my purpose? Why do we suffer? What is death? What is happiness? What is truth? What is dharma? What is karma? Each is answered from three points of view.
+
+Sources include the Mahabharata, Ramayana, Bhagavad Gita, Upanishads, Bhagavata Purana and Panchatantra, along with Buddhist, Sikh, Taoist and Greek stories.
+
+Every story comes with:
+
+- what it teaches
+- a line to remember, with its source
+- a one-minute telling you can copy and share
+- a question to ask the listener
+- one small practice for today
+- a short children's version
+
+## Features
+
+- Search by name or by need (for example "Hanuman", "exam", "jealous")
+- Save favourite stories (kept in the browser you use)
+- Children's version switch
+- Light and dark themes, larger text
+- Works on phones
+
+## How to use it
+
+Open `index.html` in a browser. There is nothing to install or build. The whole page is one file.
+
+To host it with GitHub Pages: in this repository go to Settings, then Pages, choose "Deploy from a branch", pick `main` and the `/ (root)` folder, and save.
+
+## Notes
+
+- The "Listen" button (read aloud) works only when the page is opened inside Claude. On GitHub Pages or as a local file the button stays hidden, and everything else works.
+- The stories are short retellings written from memory. Details differ between editions and regional traditions, and the lines to remember give the meaning in plain English, not word-for-word translations. Check verse numbers against the texts before quoting them formally.
+- In Big questions, the traditions do not agree with each other, and the page does not choose a winner.
+- Stories can steady the mind. If a feeling stays very strong for a long time, please also talk to someone you trust or to a counsellor.
