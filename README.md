@@ -30,10 +30,13 @@ Every story comes with:
 - Three themes: light, dark, and black and white
 - Eight reading fonts and three text sizes
 - Works on phones
+- Install as an app: on the hosted page, press the install button (down arrow) in the header, or use the browser menu ("Install app" / "Add to Home screen"). On iPhone use Share, then "Add to Home Screen". Once installed, the stories open offline.
 
 ## How to use it
 
-Open `index.html` in a browser. There is nothing to install or build. The whole page is one file.
+Open `index.html` in a browser. There is nothing to build. The page itself is one file; `manifest.webmanifest`, `sw.js` and the `icons` folder only make it installable and must stay next to it. Installing needs the hosted (https) page, not a local file.
+
+After you change `index.html`, installed copies pick up the new page the next time they open online. If you change the icons or the manifest, raise `VERSION` in `sw.js`.
 
 To host it with GitHub Pages: in this repository go to Settings, then Pages, choose "Deploy from a branch", pick `main` and the `/ (root)` folder, and save.
 
