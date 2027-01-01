@@ -1,6 +1,6 @@
 # Your stories
 
-A single-page collection of 72 short wisdom stories, retold in simple English, for understanding hard feelings and big questions and for explaining them to others.
+A single-page collection of 72 short wisdom stories, retold in easy English with short sentences, for understanding hard feelings and big questions and for explaining them to others.
 
 ## What is inside
 
@@ -21,8 +21,10 @@ Every story comes with:
 ## Features
 
 - Search by name or by need (for example "Hanuman", "exam", "jealous")
-- Save favourite stories (kept in the browser you use)
-- Children's version switch
+- Save favourite stories and see which ones you have read (kept in the browser you use)
+- "Today's story": one story picked for each day
+- Full story or children's version for every story
+- Share as image: save a picture card of any story to send on WhatsApp or elsewhere
 - Light and dark themes, larger text
 - Works on phones
 
