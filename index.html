@@ -41,7 +41,7 @@ button:active{transform:scale(.98)}
 .top{padding-block:20px;display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap}
 .brand{margin-right:auto;min-width:0}
 .top h1{font-size:clamp(1.5rem,3.5vw,2rem)}
-.lede{color:var(--muted-fg);font-size:.9375rem;line-height:1.4;max-width:44ch}
+.lede{color:var(--muted-fg);font-size:.9375rem;line-height:1.4;max-width:34ch}
 .findrow{display:flex;gap:8px;flex:1 1 300px;max-width:440px}
 .find{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
 .find label{font-weight:500;white-space:nowrap}
@@ -77,6 +77,15 @@ button:active{transform:scale(.98)}
 .r[aria-pressed="true"]{border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg)}
 .r .samp{font-size:1rem;color:var(--fg);line-height:1.4}
 .results h3{font-size:.9375rem;color:var(--muted-fg)}
+.progline{font-size:1.125rem;color:var(--fg)!important;font-weight:500}
+.bar{height:12px;background:var(--muted);border:1px solid var(--border);border-radius:999px;overflow:hidden;max-width:568px}
+.bar i{display:block;height:100%;background:var(--primary)}
+.r.isread small,.tab.isread small{color:var(--primary)}
+.r.isread{background:var(--muted)}
+.psec{display:grid;gap:10px;border-top:1px solid var(--border);padding-top:16px;margin-top:4px}
+.psec>h3{font-size:1.1875rem;color:var(--fg)}
+.psec h4{font-size:.9375rem;color:var(--muted-fg);margin:4px 0 0;font-weight:700}
+.psec .bar{height:8px;max-width:320px}
 </style>
 <a class="skip" href="#panel" id="skip">Skip to the story</a>
 <header class="top wrap">
@@ -92,7 +101,7 @@ button:active{transform:scale(.98)}
     <button type="button" class="tool" id="todaybtn">Today's story</button>
   </div>
   <div class="tools">
-    <button type="button" class="tool" id="savedbtn" aria-expanded="false" aria-controls="results">Saved (0)</button>
+    <button type="button" class="tool" id="savedbtn" aria-expanded="false" aria-controls="results"><span class="lbl">Read </span><span id="prognum">0/0</span></button>
     <button type="button" class="tool" id="sizebtn" aria-expanded="false" aria-controls="results" aria-label="Text size and font">Aa<span class="lbl"> Text and font</span></button>
     <button type="button" class="tool" id="themebtn"><span class="lbl">Theme: </span><span id="themename">Light</span></button>
   </div>
@@ -280,16 +289,26 @@ function buildNav() {
   $('cnt-o').textContent = c.o[1] + ' stories';
 }
 
+function isRead(e, s) { return seen.indexOf(key(e, s)) >= 0; }
+function countRead(i) { var r = 0; DATA[i].stories.forEach(function (s, j) { if (isRead(i, j)) r++; }); return r; }
 function marks() {
+  var tot = {f: [0, 0], q: [0, 0], o: [0, 0]}, all = [0, 0], opts = $('jumpsel').querySelectorAll('option');
   document.querySelectorAll('.emo').forEach(function (b, i) {
-    var d = DATA[i], n = d.stories.length, r = 0;
-    d.stories.forEach(function (s, j) { if (seen.indexOf(key(i, j)) >= 0) r++; });
-    b.querySelector('small').textContent = r ? r + ' of ' + n + ' read' : n + (d.g === 'q' ? ' views' : ' stories');
+    var d = DATA[i], n = d.stories.length, r = countRead(i), g = grp(i);
+    b.querySelector('small').textContent = r === n ? 'All ' + n + ' read' : r + ' of ' + n + ' read';
+    tot[g][0] += r; tot[g][1] += n; all[0] += r; all[1] += n;
   });
+  opts.forEach(function (o) { var i = +o.value, d = DATA[i]; o.textContent = d.name + ' (' + countRead(i) + '/' + d.stories.length + ' read)'; });
+  ['f', 'q', 'o'].forEach(function (g) { $('cnt-' + g).textContent = tot[g][0] + ' of ' + tot[g][1] + ' read'; });
   DATA[state.e].stories.forEach(function (st, j) {
     var b = $('tab' + j); if (!b) return;
-    b.querySelector('small').textContent = (st.view || ('Story ' + (j + 1))) + (seen.indexOf(key(state.e, j)) >= 0 ? ' · Read' : '');
+    var rd = isRead(state.e, j);
+    b.querySelector('small').textContent = (st.view || ('Story ' + (j + 1))) + (rd ? ' · ✓ Read' : ' · Not read');
+    b.classList.toggle('isread', rd);
   });
+  $('prognum').textContent = all[0] + '/' + all[1];
+  $('savedbtn').setAttribute('aria-label', 'My progress: ' + all[0] + ' of ' + all[1] + ' stories read');
+  return {tot: tot, all: all};
 }
 function flat() { var a = []; DATA.forEach(function (d, i) { if (grp(i) !== grp(state.e)) return; d.stories.forEach(function (s, j) { a.push([i, j]); }); }); return a; }
 
@@ -323,6 +342,7 @@ function render(animate) {
     el('h3', {text: s.t}), el('span', {text: s.src + ' · ' + (state.s + 1) + ' of ' + n}),
     el('div', {class: 'acts'}, [
       listen,
+      el('button', {type: 'button', class: 'act', id: 'readbtn', 'aria-pressed': isRead(state.e, state.s) ? 'true' : 'false', text: isRead(state.e, state.s) ? '✓ Read' : 'Mark as read'}),
       el('button', {type: 'button', class: 'act', id: 'favbtn', 'aria-pressed': isFav ? 'true' : 'false', text: isFav ? 'Saved' : 'Save story'}),
       el('div', {class: 'seg', role: 'group', 'aria-label': 'Story version'}, [
         el('button', {type: 'button', 'data-kid': '0', 'aria-pressed': kidMode ? 'false' : 'true', text: 'Full story'}),
@@ -354,15 +374,7 @@ function render(animate) {
     pn.appendChild(el('button', {type: 'button', 'data-go': x[0][0] + ',' + x[0][1]},
       [el('small', {text: x[1] + ' · ' + d2.name}), el('b', {text: d2.stories[x[0][1]].t})]));
   });
-  $('savedbtn').textContent = 'Saved (' + favs.length + ')';
   marks();
-  clearTimeout(readTimer);
-  if (seen.indexOf(k) < 0) readTimer = setTimeout(function () {
-    if (key(state.e, state.s) !== k || seen.indexOf(k) >= 0) return;
-    seen.push(k);
-    try { localStorage.setItem('stories-read', JSON.stringify(seen)); } catch (err) {}
-    marks();
-  }, 12000);
 }
 
 function showList(title, items, empty) {
@@ -428,11 +440,46 @@ function showRead() {
     return b;
   })));
 }
+var progFilter = 'unread';
 function showSaved() {
   listMode = 'saved'; $('savedbtn').setAttribute('aria-expanded', 'true'); $('sizebtn').setAttribute('aria-expanded', 'false');
-  var items = [];
-  favs.forEach(function (k) { var t = parseHash(k); if (t) items.push([t.e, t.s]); });
-  showList('Saved stories', items, 'Nothing saved yet. Open a story and press "Save story".');
+  var m = marks(), r = $('results'); r.hidden = false; r.textContent = '';
+  var nSaved = favs.length, nRead = m.all[0], nAll = m.all[1];
+  r.appendChild(el('div', {class: 'rhead'}, [el('h2', {text: 'My progress'}), el('button', {type: 'button', class: 'tool', id: 'closelist', text: 'Close'})]));
+  r.appendChild(el('p', {class: 'progline', text: 'You have read ' + nRead + ' of ' + nAll + ' stories. ' + (nAll - nRead) + ' are left.'}));
+  var bar = el('div', {class: 'bar', role: 'img', 'aria-label': nRead + ' of ' + nAll + ' read'}, [el('i', {})]);
+  bar.firstChild.style.width = (nAll ? Math.round(nRead / nAll * 100) : 0) + '%';
+  r.appendChild(bar);
+  var filters = [['unread', 'Not read (' + (nAll - nRead) + ')'], ['read', 'Read (' + nRead + ')'], ['saved', 'Saved (' + nSaved + ')'], ['all', 'All (' + nAll + ')']];
+  r.appendChild(el('div', {class: 'sugg', role: 'group', 'aria-label': 'Show'}, filters.map(function (f) {
+    return el('button', {type: 'button', 'data-pf': f[0], 'aria-pressed': f[0] === progFilter ? 'true' : 'false', text: f[1]});
+  })));
+  var none = progFilter === 'unread' ? 'Every story here is read.' : progFilter === 'read' ? 'Nothing marked as read here yet.' : progFilter === 'saved' ? 'Nothing saved here yet.' : 'No stories.';
+  [['f', 'Feelings'], ['q', 'Questions'], ['o', 'Osho']].forEach(function (gg) {
+    var g = gg[0], sec = el('div', {class: 'psec'}), any = false;
+    sec.appendChild(el('h3', {text: gg[1] + ' · ' + m.tot[g][0] + ' of ' + m.tot[g][1] + ' read'}));
+    var sb = el('div', {class: 'bar', role: 'img', 'aria-label': m.tot[g][0] + ' of ' + m.tot[g][1] + ' read'}, [el('i', {})]);
+    sb.firstChild.style.width = (m.tot[g][1] ? Math.round(m.tot[g][0] / m.tot[g][1] * 100) : 0) + '%';
+    sec.appendChild(sb);
+    DATA.forEach(function (d, i) {
+      if (grp(i) !== g) return;
+      var items = [];
+      d.stories.forEach(function (s, j) {
+        var rd = isRead(i, j), sv = favs.indexOf(key(i, j)) >= 0;
+        if (progFilter === 'unread' && rd) return;
+        if (progFilter === 'read' && !rd) return;
+        if (progFilter === 'saved' && !sv) return;
+        items.push(el('button', {type: 'button', class: 'r' + (rd ? ' isread' : ''), 'data-go': i + ',' + j},
+          [el('small', {text: (rd ? '✓ Read' : 'Not read') + (sv ? ' · Saved' : '') + (s.view ? ' · ' + s.view : '')}), el('b', {text: s.t})]));
+      });
+      if (!items.length) return;
+      any = true;
+      sec.appendChild(el('h4', {text: d.name + ' · ' + countRead(i) + ' of ' + d.stories.length + ' read'}));
+      sec.appendChild(el('div', {class: 'rlist'}, items));
+    });
+    if (!any) sec.appendChild(el('p', {text: none}));
+    r.appendChild(sec);
+  });
 }
 function search(q) {
   var words = q.toLowerCase().split(/[^a-z0-9']+/).filter(function (w) { return w.length > 1; });
@@ -601,6 +648,17 @@ document.addEventListener('click', function (ev) {
     catch (err) { done('Could not copy. Select the text instead.'); }
   }
   if (t.dataset.q) { $('q').value = t.dataset.q; search(t.dataset.q); $('q').focus(); return; }
+  if (t.dataset.pf) { progFilter = t.dataset.pf; showSaved(); var pb = document.querySelector('[data-pf="' + progFilter + '"]'); if (pb) pb.focus(); return; }
+  if (t.id === 'readbtn') {
+    var rk = key(state.e, state.s), ri = seen.indexOf(rk);
+    if (ri >= 0) seen.splice(ri, 1); else seen.push(rk);
+    try { localStorage.setItem('stories-read', JSON.stringify(seen)); } catch (err) {}
+    render(false);
+    say(ri >= 0 ? 'Marked as not read' : 'Marked as read');
+    if (listMode === 'saved') showSaved();
+    var rb = $('readbtn'); if (rb) rb.focus();
+    return;
+  }
   if (t.id === 'listenbtn') listen();
   if (t.id === 'imgbtn') openCard();
   if (t.id === 'saveimg') saveCard();

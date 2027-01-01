@@ -22,7 +22,8 @@ Every story comes with:
 ## Features
 
 - Search by name or by need (for example "Hanuman", "exam", "jealous")
-- Save favourite stories and see which ones you have read (kept in the browser you use)
+- Mark stories as read, and see your progress for each topic, each section and all 108 stories
+- Save favourite stories (read marks and saved stories are kept in the browser you use)
 - "Today's story": one story picked for each day
 - Full story or children's version for every story
 - Share as image: save a picture card of any story to send on WhatsApp or elsewhere
