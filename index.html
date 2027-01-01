@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Your stories</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#92400e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stories">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <meta name="claude:search" content="Your stories is a reading and teaching page of 108 short wisdom stories in easy English. Fifteen hard feelings such as anger, fear, guilt and worry get four stories each, nine big questions such as who am I, what is dharma and what is karma get four points of view each, and a separate Osho section covers meditation, love, freedom and awareness. Sources include the Mahabharata, Ramayana, Gita, Upanishads, Buddhist, Sikh, Taoist, Greek and Zen stories, with an Osho view on every topic. Search, save favourites, switch to a children's version, listen, and share a story as an image.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -60,6 +69,12 @@ button:active{transform:scale(.98)}
   .findrow{order:3;flex-basis:100%;max-width:none}
 }
 @media (max-width:420px){.top h1{font-size:1.375rem}.tool{padding:8px 10px}}
+.tool[hidden]{display:none}
+#installbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#installbtn[hidden]{display:none}
+@media (max-width:420px){.tools{gap:6px}#installbtn{padding-inline:8px}}
+@media (max-width:389px){.tools{gap:4px}.tools .tool{padding-inline:7px}}
+.ihint{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--muted);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:16px}
 .results{display:grid;gap:12px;padding-bottom:20px}
 .results[hidden]{display:none}
 .rhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
@@ -103,9 +118,11 @@ button:active{transform:scale(.98)}
   <div class="tools">
     <button type="button" class="tool" id="savedbtn" aria-expanded="false" aria-controls="results"><span class="lbl">Read </span><span id="prognum">0/0</span></button>
     <button type="button" class="tool" id="sizebtn" aria-expanded="false" aria-controls="results" aria-label="Text size and font">Aa<span class="lbl"> Text and font</span></button>
+    <button type="button" class="tool" id="installbtn" aria-label="Install app" title="Install app" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button>
     <button type="button" class="tool" id="themebtn"><span class="lbl">Theme: </span><span id="themename">Light</span></button>
   </div>
 </header>
+<div class="wrap" id="installhint" role="status" hidden><p class="ihint"><span id="installmsg"></span> <button type="button" class="tool" id="installclose">Close</button></p></div>
 <section class="results wrap" id="results" aria-live="polite" hidden></section>
 
 <style>
@@ -765,6 +782,31 @@ function start(saved) {
     }, function () {});
   }
 }
+/* Install as an app: the manifest and sw.js make the page installable; this shows an Install button when the browser allows it. */
+(function () {
+  var ok = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if (!ok || !('serviceWorker' in navigator)) return;
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  var btn = $('installbtn'), hint = $('installhint'), deferred = null;
+  var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  if (standalone) return;
+  var ua = navigator.userAgent || '';
+  var ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function tell(msg) { $('installmsg').textContent = msg; hint.hidden = false; }
+  window.addEventListener('beforeinstallprompt', function (ev) { ev.preventDefault(); deferred = ev; btn.hidden = false; });
+  window.addEventListener('appinstalled', function () { deferred = null; btn.hidden = true; hint.hidden = true; });
+  if (ios) btn.hidden = false;
+  btn.addEventListener('click', function () {
+    if (deferred) {
+      var d = deferred; deferred = null; d.prompt();
+      if (d.userChoice) d.userChoice.then(function (c) { if (c && c.outcome === 'accepted') btn.hidden = true; }, function () {});
+      return;
+    }
+    if (ios) tell(/CriOS|FxiOS|EdgiOS/.test(ua) ? 'To install: press the Share button, then "Add to Home Screen".' : 'To install: press the Share button at the bottom of Safari, then "Add to Home Screen".');
+    else tell('To install: open the browser menu and choose "Install app" or "Add to Home screen".');
+  });
+  $('installclose').addEventListener('click', function () { hint.hidden = true; btn.focus(); });
+})();
 var hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(function () { return {e: state.e, s: state.s, kid: kidMode, q: $('q').value}; });
 if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
